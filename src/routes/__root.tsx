@@ -13,7 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
-import { BotaoNatal, Neve } from "@/components/natal";
+import { Neve } from "@/components/natal";
 import { supabase } from "@/integrations/supabase/client";
 
 function NotFoundComponent() {
@@ -136,7 +136,6 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <Neve />
-      <BotaoNatal />
       <Outlet />
       <Toaster position="top-center" richColors />
     </QueryClientProvider>

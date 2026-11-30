@@ -1,58 +1,35 @@
-import { useEffect, useState } from "react";
-import { cn } from "@/lib/utils";
+/** Neve natalina: flocos detalhados de vários tamanhos, sempre ativa. */
+const FLOCOS = Array.from({ length: 30 }, (_, i) => ({
+  left: (i * 37) % 100,
+  size: [10, 16, 22, 30, 40][(i * 7) % 5]!,
+  dur: 10 + ((i * 13) % 12),
+  delay: -((i * 11) % 20),
+  drift: ((i % 5) - 2) * 18,
+  spin: i % 2 ? 1 : -1,
+}));
 
-const CHAVE = "ativa-modo-natal";
-const EVENTO = "ativa-natal-mudou";
-
-/** Modo natalino: ligado por padrão, escolha lembrada no aparelho. */
-export function useModoNatal() {
-  const [ligado, setLigado] = useState(false);
-  useEffect(() => {
-    const ler = () => setLigado(localStorage.getItem(CHAVE) !== "0");
-    ler();
-    window.addEventListener(EVENTO, ler);
-    return () => window.removeEventListener(EVENTO, ler);
-  }, []);
-  useEffect(() => {
-    document.documentElement.classList.toggle("natal", ligado);
-  }, [ligado]);
-  const alternar = () => {
-    localStorage.setItem(CHAVE, ligado ? "0" : "1");
-    window.dispatchEvent(new Event(EVENTO));
-  };
-  return { ligado, alternar };
-}
-
-export function BotaoNatal() {
-  const { ligado, alternar } = useModoNatal();
+function Floco() {
+  const braco = (
+    <g>
+      <path d="M50 50 L50 6" />
+      <path d="M50 40 L43 33 M50 40 L57 33" />
+      <path d="M50 29 L41 20 M50 29 L59 20" />
+      <path d="M50 18 L44 12 M50 18 L56 12" />
+      <path d="M50 6 L47 2 M50 6 L53 2" />
+    </g>
+  );
   return (
-    <button
-      type="button"
-      onClick={alternar}
-      aria-pressed={ligado}
-      title={ligado ? "Desligar modo natalino" : "Ligar modo natalino"}
-      className={cn(
-        "fixed right-3 top-3 z-50 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-bold backdrop-blur transition-colors",
-        ligado ? "border-gold/60 bg-card/80 text-gold glow-sun" : "border-border bg-card/70 text-muted-foreground hover:text-foreground",
-      )}
-    >
-      <span aria-hidden>{ligado ? "🎄" : "❄️"}</span>
-      {ligado ? "Natal ligado" : "Modo natal"}
-    </button>
+    <svg viewBox="0 0 100 100" className="size-full" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+      {[0, 60, 120, 180, 240, 300].map((r) => (
+        <g key={r} transform={`rotate(${r} 50 50)`}>{braco}</g>
+      ))}
+      <polygon points="50,40 58.7,45 58.7,55 50,60 41.3,55 41.3,45" strokeWidth="2.5" />
+      <circle cx="50" cy="50" r="2.5" fill="currentColor" />
+    </svg>
   );
 }
 
-const FLOCOS = Array.from({ length: 36 }, (_, i) => ({
-  left: (i * 37) % 100,
-  size: 3 + ((i * 7) % 5),
-  dur: 9 + ((i * 13) % 10),
-  delay: -((i * 11) % 18),
-  drift: ((i % 5) - 2) * 12,
-}));
-
 export function Neve() {
-  const { ligado } = useModoNatal();
-  if (!ligado) return null;
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-40 overflow-hidden motion-reduce:hidden">
       {FLOCOS.map((f, i) => (
@@ -63,32 +40,16 @@ export function Neve() {
             left: `${f.left}%`,
             width: f.size,
             height: f.size,
+            opacity: 0.35 + (f.size / 40) * 0.45,
             animationDuration: `${f.dur}s`,
             animationDelay: `${f.delay}s`,
             ["--drift" as string]: `${f.drift}px`,
+            ["--spin" as string]: `${f.spin * 360}deg`,
           }}
-        />
+        >
+          <Floco />
+        </span>
       ))}
     </div>
-  );
-}
-
-/** Gorro de Papai Noel estilizado, posicionado sobre a logo. */
-export function GorroNatal({ className }: { className?: string }) {
-  const { ligado } = useModoNatal();
-  if (!ligado) return null;
-  return (
-    <svg viewBox="0 0 64 48" aria-hidden className={cn("pointer-events-none absolute -left-3 -top-4 h-8 w-auto -rotate-[18deg] drop-shadow md:h-9", className)}>
-      <defs>
-        <linearGradient id="gorro" x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0" stopColor="var(--flame)" />
-          <stop offset="1" stopColor="var(--ember)" />
-        </linearGradient>
-      </defs>
-      <path d="M8 38 C14 18 30 4 50 8 C44 14 46 24 54 30 L56 38 Z" fill="url(#gorro)" />
-      <rect x="4" y="34" width="54" height="10" rx="5" fill="var(--foreground)" />
-      <circle cx="54" cy="30" r="6" fill="var(--foreground)" />
-      <path d="M12 36 C20 22 32 12 46 11" stroke="var(--gold)" strokeWidth="1.5" fill="none" opacity=".7" />
-    </svg>
   );
 }

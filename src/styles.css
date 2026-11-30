@@ -242,12 +242,12 @@
 }
 
 /* Modo natalino: detalhes dourados e neve suave */
-.natal body {
+body {
   background-image:
     radial-gradient(40% 30% at 85% 0%, color-mix(in oklab, var(--gold) 18%, transparent) 0%, transparent 70%),
     var(--gradient-glow);
 }
-.natal body::before {
+body::before {
   content: "";
   position: fixed;
   inset: 0 0 auto 0;
@@ -256,21 +256,19 @@
   background: repeating-linear-gradient(90deg, var(--flame) 0 24px, var(--gold) 24px 48px, var(--success) 48px 72px);
   opacity: 0.85;
 }
-.natal .surface {
+.surface {
   border-color: color-mix(in oklab, var(--gold) 28%, var(--color-border));
 }
 .floco {
   position: absolute;
-  top: -10px;
-  border-radius: 9999px;
-  background: var(--foreground);
-  opacity: 0.55;
-  filter: blur(0.5px);
+  top: -50px;
+  color: var(--foreground);
+  filter: drop-shadow(0 0 4px color-mix(in oklab, var(--diamond) 60%, transparent));
   animation-name: nevar;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
 }
 @keyframes nevar {
-  from { transform: translate3d(0, -10px, 0); }
-  to { transform: translate3d(var(--drift), 105vh, 0); }
+  from { transform: translate3d(0, -50px, 0) rotate(0deg); }
+  to { transform: translate3d(var(--drift), 110vh, 0) rotate(var(--spin)); }
 }
