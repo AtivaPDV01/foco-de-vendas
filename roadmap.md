@@ -1,5 +1,7 @@
 # Roadmap — 4 melhorias (nov/2026)
 
+- [x] Homenagem Top 3 Novembro: fotos confirmadas, título animado, leque automático, primeiro acesso e opção de rever; verificada no celular e computador.
+
 - [x] 1. Ranking de vendedores: Top 10 + "Ver mais" (+10/clique), busca com/sem acento (nome e loja), posição real na busca
 - [x] 2. Variação de posição: tabela ranking_snapshot, cron 00:05, ▲▼=/NOVO nos rankings
 - [x] 3. Progresso pessoal no Meu extrato (posição + variação, próximo à frente, vantagem, comissão)

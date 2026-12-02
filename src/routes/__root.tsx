@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { Neve } from "@/components/natal";
+import { HomenagemNovembro } from "@/components/top-novembro";
 import { supabase } from "@/integrations/supabase/client";
 
 function NotFoundComponent() {
@@ -136,7 +137,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <Neve />
-      <Outlet />
+      <HomenagemNovembro><Outlet /></HomenagemNovembro>
       <Toaster position="top-center" richColors />
     </QueryClientProvider>
   );
