@@ -1,0 +1,1 @@
+REVOKE ALL ON FUNCTION public.registrar_loja_agenda() FROM PUBLIC, anon, authenticated;

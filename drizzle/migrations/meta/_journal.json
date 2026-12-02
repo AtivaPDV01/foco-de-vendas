@@ -71,6 +71,20 @@
       "when": 1794576024753,
       "tag": "0009_metas_loja_restrita",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796179612581,
+      "tag": "0010_agenda_do_treinador",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796179989880,
+      "tag": "0011_proteger_gatilho_agenda",
+      "breakpoints": true
     }
   ]
 }

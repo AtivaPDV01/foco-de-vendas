@@ -106,7 +106,7 @@ function ExtratoPage() {
             to="/admin"
             className="hidden items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-semibold text-muted-foreground hover:text-foreground sm:flex"
           >
-            <Upload className="size-4" /> Lançar vendas
+            <Upload className="size-4" /> Admin
           </Link>
         </div>
       </header>

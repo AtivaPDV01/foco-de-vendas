@@ -14,6 +14,193 @@ export type Database = {
   }
   public: {
     Tables: {
+      agenda_lojas: {
+        Row: {
+          created_at: string
+          loja: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          loja: string
+        }
+        Update: {
+          created_at?: string
+          loja?: string
+        }
+        Relationships: []
+      }
+      agenda_materiais: {
+        Row: {
+          anotacoes: string
+          created_at: string
+          id: string
+          link: string | null
+          loja: string | null
+          tema: string
+          titulo: string
+        }
+        ComputedFields: never
+        Insert: {
+          anotacoes?: string
+          created_at?: string
+          id?: string
+          link?: string | null
+          loja?: string | null
+          tema?: string
+          titulo: string
+        }
+        Update: {
+          anotacoes?: string
+          created_at?: string
+          id?: string
+          link?: string | null
+          loja?: string | null
+          tema?: string
+          titulo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agenda_materiais_loja_fkey"
+            columns: ["loja"]
+            isOneToOne: false
+            referencedRelation: "agenda_lojas"
+            referencedColumns: ["loja"]
+          },
+        ]
+      }
+      agenda_material_arquivos: {
+        Row: {
+          caminho: string
+          created_at: string
+          id: string
+          material_id: string
+          nome: string
+          tamanho: number
+          tipo: string
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          caminho: string
+          created_at?: string
+          id?: string
+          material_id: string
+          nome: string
+          tamanho: number
+          tipo: string
+          url: string
+        }
+        Update: {
+          caminho?: string
+          created_at?: string
+          id?: string
+          material_id?: string
+          nome?: string
+          tamanho?: number
+          tipo?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agenda_material_arquivos_material_id_fkey"
+            columns: ["material_id"]
+            isOneToOne: false
+            referencedRelation: "agenda_materiais"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agenda_pendencias: {
+        Row: {
+          concluida: boolean
+          concluida_em: string | null
+          created_at: string
+          descricao: string
+          id: string
+          loja: string
+          prioritaria: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          concluida?: boolean
+          concluida_em?: string | null
+          created_at?: string
+          descricao: string
+          id?: string
+          loja: string
+          prioritaria?: boolean
+        }
+        Update: {
+          concluida?: boolean
+          concluida_em?: string | null
+          created_at?: string
+          descricao?: string
+          id?: string
+          loja?: string
+          prioritaria?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agenda_pendencias_loja_fkey"
+            columns: ["loja"]
+            isOneToOne: false
+            referencedRelation: "agenda_lojas"
+            referencedColumns: ["loja"]
+          },
+        ]
+      }
+      agenda_visitas: {
+        Row: {
+          alinhamento_vendedores: boolean
+          anotacao: string
+          created_at: string
+          data: string
+          exposicao_produtos: boolean
+          hora: string | null
+          id: string
+          loja: string
+          materiais_aplicados: boolean
+          realizada: boolean
+          realizada_em: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          alinhamento_vendedores?: boolean
+          anotacao?: string
+          created_at?: string
+          data: string
+          exposicao_produtos?: boolean
+          hora?: string | null
+          id?: string
+          loja: string
+          materiais_aplicados?: boolean
+          realizada?: boolean
+          realizada_em?: string | null
+        }
+        Update: {
+          alinhamento_vendedores?: boolean
+          anotacao?: string
+          created_at?: string
+          data?: string
+          exposicao_produtos?: boolean
+          hora?: string | null
+          id?: string
+          loja?: string
+          materiais_aplicados?: boolean
+          realizada?: boolean
+          realizada_em?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agenda_visitas_loja_fkey"
+            columns: ["loja"]
+            isOneToOne: false
+            referencedRelation: "agenda_lojas"
+            referencedColumns: ["loja"]
+          },
+        ]
+      }
       campanha_produtos: {
         Row: {
           campanha_id: string
@@ -25,6 +212,7 @@ export type Database = {
           nome: string
           ordem: number
         }
+        ComputedFields: never
         Insert: {
           campanha_id: string
           created_at?: string
@@ -62,6 +250,7 @@ export type Database = {
           mes: string
           nome: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -85,6 +274,7 @@ export type Database = {
           primeiro_nome: string
           telefone: string
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           created_at?: string
@@ -111,6 +301,7 @@ export type Database = {
           linhas: number
           unidades: number
         }
+        ComputedFields: never
         Insert: {
           arquivo: string
           created_at?: string
@@ -133,6 +324,7 @@ export type Database = {
           quantidade: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           mes: string
           quantidade: number
@@ -152,6 +344,7 @@ export type Database = {
           quantidade: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           loja: string
           mes: string
@@ -174,6 +367,7 @@ export type Database = {
           tipo: string
           unidades: number
         }
+        ComputedFields: never
         Insert: {
           data: string
           id: string
@@ -203,6 +397,7 @@ export type Database = {
           status: string
           unidades: number | null
         }
+        ComputedFields: never
         Insert: {
           campanhas?: string[] | null
           concluido_em?: string | null
@@ -235,6 +430,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -258,6 +454,7 @@ export type Database = {
           quantidade_campanha: number
           vendedor: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           data: string
@@ -297,6 +494,7 @@ export type Database = {
           quantidade: number
           vendedor: string
         }
+        ComputedFields: never
         Insert: {
           data: string
           id_produto: number
@@ -326,6 +524,7 @@ export type Database = {
           status: string
           telefone: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           erro?: string | null
@@ -369,6 +568,10 @@ export type Database = {
         Args: { _linhas: Json; _periodos: Json }
         Returns: number
       }
+      evolucao_loja: {
+        Args: { _dias?: number; _loja: string; _visita: string }
+        Returns: Json
+      }
       extrato_vendedor: {
         Args: { _mes: string; _vendedor: string }
         Returns: Json
@@ -384,7 +587,10 @@ export type Database = {
       painel_mes: { Args: { _mes: string }; Returns: Json }
       painel_produtos: { Args: { _loja?: string; _mes: string }; Returns: Json }
       snapshot_ranking: { Args: { _data: string }; Returns: number }
-      ultima_sincronizacao: { Args: never; Returns: string }
+      ultima_sincronizacao: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
     }
     Enums: {
       app_role: "admin"

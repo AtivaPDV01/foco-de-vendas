@@ -3,8 +3,9 @@ import { queryOptions, useQuery, useQueryClient, useSuspenseQuery } from "@tanst
 import { useServerFn } from "@tanstack/react-start";
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { toast } from "sonner";
-import { Download, FileSpreadsheet, LogOut, RefreshCw, Target, Trash2, Trophy, Upload } from "lucide-react";
+import { CalendarRange, Download, FileSpreadsheet, LogOut, RefreshCw, Settings2, Target, Trash2, Trophy, Upload } from "lucide-react";
 import { Marca } from "@/components/marca";
+import { AgendaAdmin } from "@/components/admin/agenda-admin";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -47,10 +48,10 @@ export const Route = createFileRoute("/_authenticated/admin")({
   loader: ({ context }) => context.queryClient.ensureQueryData(adminQuery),
   head: () => ({
     meta: [
-      { title: "Lançar vendas · Ativa PDV" },
-      { name: "description", content: "Importe a planilha de vendas do dia e defina a meta do mês." },
-      { property: "og:title", content: "Lançar vendas · Ativa PDV" },
-      { property: "og:description", content: "Importe a planilha de vendas do dia e defina a meta do mês." },
+      { title: "Admin · Agenda do Treinador · Ativa PDV" },
+      { name: "description", content: "Agenda de treinamento das lojas, vendas, metas e campanhas da Ativa PDV." },
+      { property: "og:title", content: "Admin · Agenda do Treinador · Ativa PDV" },
+      { property: "og:description", content: "Agenda de treinamento das lojas, vendas, metas e campanhas da Ativa PDV." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -62,6 +63,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 function AdminPage() {
   const { data } = useSuspenseQuery(adminQuery);
   const navigate = useNavigate();
+  const [area, setArea] = useState<"agenda" | "vendas">("agenda");
 
   async function sair() {
     await supabase.auth.signOut();
@@ -69,7 +71,7 @@ function AdminPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-16 pt-6 md:px-8">
+    <div className="mx-auto max-w-7xl px-4 pb-16 pt-6 md:px-8">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <Marca />
         <div className="flex items-center gap-2">
@@ -85,29 +87,43 @@ function AdminPage() {
       </header>
 
       <h1 className="mt-10 font-display text-3xl font-black md:text-5xl">
-        Lançar <span className="text-fire">vendas</span>
+        <span className="text-fire">Admin</span>
       </h1>
       <p className="mt-2 text-sm text-muted-foreground">Conectado como {data.email}</p>
 
       {!data.admin ? (
         <div className="surface mt-8 p-6 text-sm text-muted-foreground">
-          Esta conta não tem permissão para lançar vendas. Apenas o responsável pode importar
-          planilhas e definir metas.
+          Esta conta não tem permissão para acessar o Admin. Apenas o responsável pode usar a agenda,
+          importar planilhas e definir metas.
         </div>
       ) : (
-        <div className="mt-8 grid gap-5 lg:grid-cols-[1.5fr_1fr]">
-          <div className="space-y-5">
-            <Importar />
-            <CampanhasAdmin />
+        <>
+          <nav aria-label="Áreas do Admin" className="mt-7 grid max-w-xl grid-cols-2 rounded-xl border border-border bg-card p-1">
+            <button type="button" onClick={() => setArea("agenda")} className={`flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-xs font-bold transition-colors sm:text-sm ${area === "agenda" ? "bg-fire text-accent-foreground" : "text-muted-foreground hover:bg-secondary"}`}>
+              <CalendarRange className="size-4" /> Agenda do treinador
+            </button>
+            <button type="button" onClick={() => setArea("vendas")} className={`flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-xs font-bold transition-colors sm:text-sm ${area === "vendas" ? "bg-fire text-accent-foreground" : "text-muted-foreground hover:bg-secondary"}`}>
+              <Settings2 className="size-4" /> Vendas e campanhas
+            </button>
+          </nav>
+          <div className="mt-7">
+            {area === "agenda" ? <AgendaAdmin /> : (
+              <div className="grid gap-5 lg:grid-cols-[1.5fr_1fr]">
+                <div className="space-y-5">
+                  <Importar />
+                  <CampanhasAdmin />
+                </div>
+                <div className="space-y-5">
+                  <Mercaflow sincronizacoes={data.sincronizacoes} />
+                  <Metas metas={data.metas} />
+                  <MetasLojas />
+                  <GerentesAdmin />
+                  <Historico importacoes={data.importacoes} />
+                </div>
+              </div>
+            )}
           </div>
-          <div className="space-y-5">
-            <Mercaflow sincronizacoes={data.sincronizacoes} />
-            <Metas metas={data.metas} />
-            <MetasLojas />
-            <GerentesAdmin />
-            <Historico importacoes={data.importacoes} />
-          </div>
-        </div>
+        </>
       )}
     </div>
   );

@@ -1,4 +1,18 @@
-# Roadmap — 4 melhorias (nov/2026)
+# Roadmap
+
+## Agenda do Treinador (dez/2026)
+
+- [x] Base privada: lojas existentes, visitas com checklist, pendências, materiais e arquivos
+- [x] Admin: área Agenda do treinador + área Vendas e campanhas; atalhos públicos renomeados
+- [x] Hoje: visitas, pendências, prioridades e roteiro sugerido
+- [x] Lojas: lista por prioridade, ficha, visitas, pendências e evolução pós-treino
+- [x] Calendário mensal e agendamento de visitas
+- [x] Materiais com links, anotações e arquivos de até 20 MB
+- [x] Resumo da visita para WhatsApp do gerente
+- [x] 50 testes e percurso autenticado no computador e celular, incluindo upload e persistência
+- [ ] Publicar no endereço oficial (aguardando seu comando)
+
+## Entregas anteriores (nov/2026)
 
 - [x] Homenagem Top 3 Novembro: fotos confirmadas, título animado, leque automático, primeiro acesso e opção de rever; verificada no celular e computador.
 
