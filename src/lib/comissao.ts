@@ -85,12 +85,12 @@ export function ritmoMeta(total: number, meta: number | null | undefined, diaDeH
   const ritmoAtual = total / decorridos;
   const projecao = Math.round(ritmoAtual * diasDoMes);
   const temMeta = !!meta && meta > 0;
-  const falta = temMeta ? Math.max(meta! - total, 0) : 0;
+  const falta = temMeta && meta ? Math.max(meta - total, 0) : 0;
   const ritmoNecessario = restantes > 0 ? Math.ceil(falta / restantes) : 0;
-  const projecaoPct = temMeta ? (projecao / meta!) * 100 : 0;
+  const projecaoPct = temMeta && meta ? (projecao / meta) * 100 : 0;
   let situacao: Ritmo["situacao"] = "sem-meta";
   if (temMeta) {
-    if (total >= meta!) situacao = "batida";
+    if (meta && total >= meta) situacao = "batida";
     else if (projecaoPct >= 105) situacao = "acima";
     else if (projecaoPct >= 95) situacao = "no-ritmo";
     else situacao = "abaixo";
@@ -99,6 +99,22 @@ export function ritmoMeta(total: number, meta: number | null | undefined, diaDeH
 }
 
 const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+
+/** Uses sales before today so the finish line does not move as today's sales arrive. */
+export function metaDiariaFlexivel(metaMensal: number | null, vendidoAntes: number, dia: number, diasMes: number, ajuste: number | null = null) {
+  const diasRestantes = Math.max(1, diasMes - dia + 1);
+  const bonus = metaMensal !== null && metaMensal > 0 && vendidoAntes >= metaMensal;
+  const automatica = metaMensal && metaMensal > 0
+    ? bonus
+      ? Math.max(1, Math.ceil(vendidoAntes / Math.max(1, dia - 1)))
+      : Math.ceil(Math.max(0, metaMensal - vendidoAntes) / diasRestantes)
+    : null;
+  return { meta: ajuste !== null && ajuste > 0 ? ajuste : automatica, automatica, manual: ajuste !== null && ajuste > 0, bonus };
+}
+
+export function metaDiariaBatida(vendido: number, meta: number | null) {
+  return meta !== null && meta > 0 && vendido >= meta;
+}
 const inteiro = new Intl.NumberFormat("pt-BR");
 
 export const formatarBRL = (valor: number) => brl.format(valor);

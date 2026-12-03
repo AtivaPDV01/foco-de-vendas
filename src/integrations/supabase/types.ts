@@ -337,6 +337,22 @@ export type Database = {
         }
         Relationships: []
       }
+      metas_diarias: {
+        Row: {
+          data: string
+          quantidade: number
+        }
+        ComputedFields: never
+        Insert: {
+          data: string
+          quantidade: number
+        }
+        Update: {
+          data?: string
+          quantidade?: number
+        }
+        Relationships: []
+      }
       metas_loja: {
         Row: {
           loja: string
@@ -583,6 +599,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      meta_diaria_painel: { Args: { _data: string }; Returns: Json }
       painel_dia: { Args: { _data: string }; Returns: Json }
       painel_mes: { Args: { _mes: string }; Returns: Json }
       painel_produtos: { Args: { _loja?: string; _mes: string }; Returns: Json }

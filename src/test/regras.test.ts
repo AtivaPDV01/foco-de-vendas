@@ -1,6 +1,35 @@
 import { describe, expect, it } from "vitest";
 import { comissaoLoja, comissaoVendedor, progressoMeta, regraComissaoLoja, regraComissaoVendedor } from "@/lib/comissao";
 import { lerData, lerLinhasPlanilha, lerQuantidade } from "@/lib/planilha";
+import { metaDiariaFlexivel, metaDiariaBatida } from "@/lib/comissao";
+
+describe("meta diária flexível", () => {
+  it("divide 12.000 restantes por 20 dias incluindo hoje: 600 unidades", () => {
+    expect(metaDiariaFlexivel(20000, 8000, 11, 30).meta).toBe(600);
+  });
+  it("o ajuste manual substitui a sugestão e pode ser removido", () => {
+    expect(metaDiariaFlexivel(20000, 8000, 11, 30, 750).meta).toBe(750);
+    expect(metaDiariaFlexivel(20000, 8000, 11, 30, null).meta).toBe(600);
+  });
+  it("meta mensal já superada usa média dos dias anteriores como bônus", () => {
+    expect(metaDiariaFlexivel(20000, 22000, 11, 30)).toMatchObject({ meta: 2200, bonus: true });
+  });
+  it("não inventa meta sem meta mensal, mas permite ajuste manual", () => {
+    expect(metaDiariaFlexivel(null, 0, 1, 31).meta).toBeNull();
+    expect(metaDiariaFlexivel(null, 0, 1, 31, 500).meta).toBe(500);
+  });
+  it("arredonda para cima e inclui o último dia", () => {
+    expect(metaDiariaFlexivel(1000, 0, 1, 31).meta).toBe(33);
+    expect(metaDiariaFlexivel(1000, 900, 31, 31).meta).toBe(100);
+  });
+  it("comemora somente a partir de 100% de uma meta positiva", () => {
+    expect(metaDiariaBatida(599, 600)).toBe(false);
+    expect(metaDiariaBatida(600, 600)).toBe(true);
+    expect(metaDiariaBatida(601, 600)).toBe(true);
+    expect(metaDiariaBatida(0, null)).toBe(false);
+    expect(metaDiariaBatida(0, 0)).toBe(false);
+  });
+});
 
 describe("comissões", () => {
   it("vendedor ganha R$ 0,20 por unidade", () => {

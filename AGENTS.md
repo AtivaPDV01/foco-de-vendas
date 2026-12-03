@@ -13,6 +13,7 @@
 - The November winners celebration is client-side, mounted once in the root with a shared replay trigger; a campaign-specific storage key records dismissal so navigation never repeats the introduction.
 - Dashboard aggregates come from the `painel_mes(date)` SQL function via a public server function (`src/lib/painel.functions.ts`); never fetch raw sales rows to the browser for totals — avoids the 1000-row API limit.
 - Commission rates and goal math live only in `src/lib/comissao.ts`, covered by `src/test/regras.test.ts`; UI must call these helpers instead of inlining rates.
+- Daily network goals use `metas_diarias` for admin overrides and `meta_diaria_painel(date)` for aggregate reads; calculate the automatic target from sales before the selected day so live progress never moves the finish line. Confetti is dynamically imported only in browser effects/events and auto-celebrates once per São Paulo date per device.
 - Sales are written only by users with the `admin` role (RLS via `has_role`); the first signed-up account is auto-granted admin by a trigger on `auth.users`.
 - Spreadsheet parsing is pure (`src/lib/planilha.ts`) and runs in the browser; `xlsx` is loaded with dynamic import to keep it out of the main bundle.
 - All dates are calendar dates in America/Sao_Paulo (`src/lib/datas.ts`); "destaque do dia" (top seller and top store) uses the latest sales date before today.

@@ -40,7 +40,7 @@ const SITUACAO: Record<Ritmo["situacao"], { rotulo: string; classe: string }> = 
   "sem-meta": { rotulo: "", classe: "" },
 };
 
-export function MetaCard({ painel, titulo = "Meta geral do mês" }: { painel: Painel; titulo?: string }) {
+export function MetaCard({ painel, titulo = "Meta geral do mês", compacta = false }: { painel: Painel; titulo?: string; compacta?: boolean }) {
   const mes = painel.mes.slice(0, 7);
   const pct = progressoMeta(painel.total, painel.meta);
   const restante = painel.meta ? Math.max(painel.meta - painel.total, 0) : 0;
@@ -120,7 +120,7 @@ export function MetaCard({ painel, titulo = "Meta geral do mês" }: { painel: Pa
 
           {ehMesAtual ? (
             <>
-              <div className="mt-5 grid gap-3 sm:grid-cols-3">
+              {!compacta && <div className="mt-5 grid gap-3 sm:grid-cols-3">
                 <Caixa
                   rotulo={batida ? "Meta batida! Excedente" : "Faltam"}
                   valor={`${formatarNumero(batida ? painel.total - painel.meta : restante)} un.`}
@@ -130,10 +130,10 @@ export function MetaCard({ painel, titulo = "Meta geral do mês" }: { painel: Pa
                   rotulo={batida ? "Dias restantes" : "Ritmo necessário"}
                   valor={batida ? `${ritmo.diasRestantes} dias` : `${formatarNumero(ritmo.ritmoNecessario)} un./dia`}
                 />
-              </div>
+              </div>}
 
-              <div className="mt-5 grid items-center gap-5 rounded-2xl bg-muted/40 p-4 sm:grid-cols-[1fr_auto]">
-                <div>
+              <div className={compacta ? "mt-5 border-t border-border pt-4" : "mt-5 grid items-center gap-5 rounded-2xl bg-muted/40 p-4 sm:grid-cols-[1fr_auto]"}>
+                {!compacta && <div>
                   <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     <Thermometer className="size-4 text-ember" /> Termômetro de ritmo
                   </div>
@@ -147,8 +147,8 @@ export function MetaCard({ painel, titulo = "Meta geral do mês" }: { painel: Pa
                     <span>Frio</span>
                     <span>No ritmo da meta</span>
                   </div>
-                </div>
-                <div className="sm:border-l sm:border-border sm:pl-5 sm:text-right">
+                </div>}
+                <div className={compacta ? "flex flex-wrap items-center justify-between gap-2" : "sm:border-l sm:border-border sm:pl-5 sm:text-right"}>
                   <p className="text-xs text-muted-foreground">Projeção de fechamento</p>
                   <p className="font-display text-2xl font-extrabold">
                     {formatarNumero(ritmo.projecao)} <span className="text-sm font-semibold text-muted-foreground">un.</span>

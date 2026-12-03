@@ -1,5 +1,11 @@
 # Roadmap
 
+## Meta diária flexível
+- [x] Meta automática com ajuste por data no Admin e leitura pública (toda a rede)
+- [x] Card abaixo do título, progresso motivador e confetes ao atingir a meta
+- [x] Simplificar a meta geral sem alterar a visão Minha Loja
+- [x] Testar cálculo, permissões e percurso real no celular e computador
+
 ## Agenda do Treinador (dez/2026)
 
 - [x] Base privada: lojas existentes, visitas com checklist, pendências, materiais e arquivos

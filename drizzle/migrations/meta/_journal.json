@@ -85,6 +85,13 @@
       "when": 1796179989880,
       "tag": "0011_proteger_gatilho_agenda",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796304060972,
+      "tag": "0012_metas_diarias_flexiveis",
+      "breakpoints": true
     }
   ]
 }

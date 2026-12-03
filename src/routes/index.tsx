@@ -15,6 +15,7 @@ import { AbasPainel, SeloSincronizacao } from "@/components/painel/navegacao";
 import { ItensCampanha } from "@/components/painel/itens-campanha";
 import { CompartilharPodio } from "@/components/painel/compartilhar";
 import { DesempenhoProdutos } from "@/components/painel/produtos";
+import { MetaDiariaCard } from "@/components/painel/meta-diaria";
 import { selosDoRanking } from "@/lib/conquistas";
 import { campanhaQuery, painelQuery, produtosQuery, variacoesQuery } from "@/lib/painel.functions";
 import { dataBR, mesAtualSP, nomeMes, somarMes } from "@/lib/datas";
@@ -141,8 +142,10 @@ function Index() {
         )}
       </div>
 
+      {mes === mesAtualSP() && <MetaDiariaCard />}
+
       <div className="mt-8">
-        <MetaCard painel={painel} />
+        <MetaCard painel={painel} compacta />
       </div>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
