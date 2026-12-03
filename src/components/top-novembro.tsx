@@ -8,25 +8,12 @@ import { deveAbrirHomenagem, proximaVencedora, TOP_NOVEMBRO_KEY, vencedorasNovem
 
 const HomenagemContext = createContext<(() => void) | null>(null);
 
-const PARTICULAS = new Set(["de", "da", "do", "dos", "das", "e"]);
-
-function iniciais(nome: string) {
-  return nome
-    .split(" ")
-    .filter(Boolean)
-    .filter((parte) => !PARTICULAS.has(parte.toLowerCase()))
-    .slice(0, 2)
-    .map((parte) => parte[0])
-    .join("")
-    .toUpperCase();
-}
-
 export function ReverTopNovembro() {
   const abrir = useContext(HomenagemContext);
   if (!abrir) return null;
   return (
     <Button variant="outline" size="sm" className="border-gold/40 text-gold" onClick={abrir}>
-      <Trophy aria-hidden="true" /> Top 3 Novembro
+      <Trophy aria-hidden="true" /> Destaques de Novembro
     </Button>
   );
 }
@@ -99,7 +86,7 @@ export function HomenagemNovembro({ children }: { children: ReactNode }) {
               <X />
             </Button>
             <DialogTitle className="premiacao-titulo font-display font-black text-fire">
-              TOP 3<br />NOVEMBRO
+              DESTAQUES<br />NOVEMBRO
             </DialogTitle>
             <div className="premiacao-corpo" data-pronto={pronto}>
               <DialogDescription className="mb-5 text-center text-sm text-muted-foreground">Quem fez novembro brilhar · 2026</DialogDescription>
@@ -118,16 +105,9 @@ export function HomenagemNovembro({ children }: { children: ReactNode }) {
                 aria-roledescription="carrossel"
               >
                 {vencedorasNovembro.map((v, i) => (
-                  <article key={v.lugar} className="premiacao-carta" data-posicao={(i - atual + 3) % 3} aria-hidden={i !== atual}>
+                  <article key={v.lugar} className="premiacao-carta" data-posicao={(i - atual + vencedorasNovembro.length) % vencedorasNovembro.length} aria-hidden={i !== atual}>
                     <div className="premiacao-foto">
-                      {v.foto ? (
-                        <img src={v.foto} alt={`${v.lugar}º lugar: ${v.nome}, recebendo seu troféu`} draggable={false} />
-                      ) : (
-                        <div className="premiacao-sem-foto" aria-hidden="true">
-                          <Trophy />
-                          <span className="font-display">{iniciais(v.nome)}</span>
-                        </div>
-                      )}
+                      <img src={v.foto} alt={`${v.lugar}º lugar: ${v.nome}, recebendo seu troféu`} draggable={false} />
                       <span className="premiacao-lugar font-display"><Trophy className="size-4" />{v.lugar}º LUGAR</span>
                     </div>
                     <div className="premiacao-legenda">

@@ -1,5 +1,8 @@
 # Roadmap
 
+## Ajuste da homenagem de novembro
+- [x] Retirar Gabriela, ajustar título e verificar navegação entre Dayse e Ana no celular e computador
+
 ## Meta diária flexível
 - [x] Meta automática com ajuste por data no Admin e leitura pública (toda a rede)
 - [x] Card abaixo do título, progresso motivador e confetes ao atingir a meta
