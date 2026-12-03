@@ -7,6 +7,10 @@ describe("homenagem de novembro", () => {
       [1, "Gabriela de Lima", 5773], [2, "Dayse Silva", 2374], [3, "Ana Lima", 1791],
     ]);
   });
+  it("não exibe foto da primeira colocada", () => {
+    expect(vencedorasNovembro.find((v) => v.lugar === 1)?.foto).toBeNull();
+    expect(vencedorasNovembro.find((v) => v.lugar === 2)?.foto).toBeTruthy();
+  });
   it("abre no primeiro acesso e não repete após fechar", () => {
     expect(deveAbrirHomenagem(null)).toBe(true);
     expect(deveAbrirHomenagem("sim")).toBe(false);

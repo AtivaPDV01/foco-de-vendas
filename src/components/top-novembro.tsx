@@ -8,6 +8,19 @@ import { deveAbrirHomenagem, proximaVencedora, TOP_NOVEMBRO_KEY, vencedorasNovem
 
 const HomenagemContext = createContext<(() => void) | null>(null);
 
+const PARTICULAS = new Set(["de", "da", "do", "dos", "das", "e"]);
+
+function iniciais(nome: string) {
+  return nome
+    .split(" ")
+    .filter(Boolean)
+    .filter((parte) => !PARTICULAS.has(parte.toLowerCase()))
+    .slice(0, 2)
+    .map((parte) => parte[0])
+    .join("")
+    .toUpperCase();
+}
+
 export function ReverTopNovembro() {
   const abrir = useContext(HomenagemContext);
   if (!abrir) return null;
@@ -107,7 +120,14 @@ export function HomenagemNovembro({ children }: { children: ReactNode }) {
                 {vencedorasNovembro.map((v, i) => (
                   <article key={v.lugar} className="premiacao-carta" data-posicao={(i - atual + 3) % 3} aria-hidden={i !== atual}>
                     <div className="premiacao-foto">
-                      <img src={v.foto} alt={`${v.lugar}º lugar: ${v.nome}, recebendo seu troféu`} draggable={false} />
+                      {v.foto ? (
+                        <img src={v.foto} alt={`${v.lugar}º lugar: ${v.nome}, recebendo seu troféu`} draggable={false} />
+                      ) : (
+                        <div className="premiacao-sem-foto" aria-hidden="true">
+                          <Trophy />
+                          <span className="font-display">{iniciais(v.nome)}</span>
+                        </div>
+                      )}
                       <span className="premiacao-lugar font-display"><Trophy className="size-4" />{v.lugar}º LUGAR</span>
                     </div>
                     <div className="premiacao-legenda">
