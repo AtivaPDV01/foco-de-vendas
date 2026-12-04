@@ -328,10 +328,9 @@ export function Podio({
   titulo?: string;
   acao?: React.ReactNode;
 }) {
-  const top = vendedores.slice(0, 3);
-  // Ordem visual: 2º, 1º, 3º
-  const ordem = [1, 0, 2].filter((i) => top[i]);
-  const alturas = ["h-44 md:h-56", "h-32 md:h-40", "h-24 md:h-28"];
+  // O 1º lugar não aparece no pódio: mostramos apenas o 2º e o 3º.
+  const top = vendedores.slice(1, 3);
+  const alturas = ["h-36 md:h-48", "h-24 md:h-32"];
 
   return (
     <section className="surface p-6 md:p-8">
@@ -342,19 +341,20 @@ export function Podio({
         {acao}
       </div>
       {top.length === 0 ? (
-        <p className="mt-6 text-sm text-muted-foreground">O pódio aparece assim que houver vendas no mês.</p>
+        <p className="mt-6 text-sm text-muted-foreground">
+          O pódio aparece assim que houver vendas de dois ou mais vendedores no mês.
+        </p>
       ) : (
-        <div className="mt-8 grid grid-cols-3 items-end gap-3 md:gap-6">
-          {ordem.map((i) => {
-            const v = top[i]!;
-            const med = MEDALHA[i]!;
+        <div className="mx-auto mt-8 grid max-w-3xl grid-cols-2 items-end gap-3 md:gap-6">
+          {top.map((v, i) => {
+            const lugar = i + 1; // índice 0 = 2º lugar, índice 1 = 3º lugar
+            const med = MEDALHA[lugar]!;
             return (
               <div
                 key={`${v.vendedor}|${v.loja}`}
                 className="flex flex-col items-center text-center animate-rise"
-                style={{ animationDelay: `${(2 - i) * 120}ms` }}
+                style={{ animationDelay: `${(1 - i) * 120}ms` }}
               >
-                {i === 0 && <Crown className="mb-1 size-7 text-gold drop-shadow" />}
                 <div
                   className={cn(
                     "flex items-center justify-center rounded-full border-4 bg-card font-display font-extrabold",
@@ -382,7 +382,7 @@ export function Podio({
                   <span
                     className={cn(
                       "font-display text-3xl font-black md:text-5xl",
-                      i === 0 ? "text-accent-foreground" : corPosicao(i),
+                      i === 0 ? "text-accent-foreground" : corPosicao(lugar),
                     )}
                   >
                     {med.label}

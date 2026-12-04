@@ -1,5 +1,8 @@
 # Roadmap
 
+## Pódio sem o 1º lugar
+- [x] Pódio geral e pódio da loja mostram apenas 2º e 3º lugares, com teste próprio
+
 ## Ajuste da homenagem de novembro
 - [x] Retirar Gabriela, ajustar título e verificar navegação entre Dayse e Ana no celular e computador
 
