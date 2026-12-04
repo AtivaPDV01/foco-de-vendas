@@ -10,27 +10,34 @@ const ranking: VendedorRanking[] = [
 ];
 
 describe("pódio", () => {
-  it("mostra somente o 2º e o 3º lugares", () => {
+  it("mostra as três primeiras posições", () => {
     render(<Podio vendedores={ranking} />);
 
+    expect(screen.getByText("1º")).toBeInTheDocument();
     expect(screen.getByText("2º")).toBeInTheDocument();
     expect(screen.getByText("3º")).toBeInTheDocument();
-    expect(screen.queryByText("1º")).toBeNull();
   });
 
-  it("não exibe o vendedor em 1º lugar", () => {
+  it("exibe os três vendedores do pódio", () => {
     render(<Podio vendedores={ranking} />);
 
-    expect(screen.queryByText("Ana Souza")).toBeNull();
+    expect(screen.getByText("Ana Souza")).toBeInTheDocument();
     expect(screen.getByText("Bruno Lima")).toBeInTheDocument();
     expect(screen.getByText("Carla Dias")).toBeInTheDocument();
   });
 
-  it("fica vazio quando há menos de dois vendedores", () => {
-    render(<Podio vendedores={ranking.slice(0, 1)} />);
+  it("para no 2º lugar quando só há dois vendedores", () => {
+    render(<Podio vendedores={ranking.slice(0, 2)} />);
 
-    expect(screen.queryByText("2º")).toBeNull();
+    expect(screen.getByText("1º")).toBeInTheDocument();
+    expect(screen.getByText("2º")).toBeInTheDocument();
     expect(screen.queryByText("3º")).toBeNull();
+  });
+
+  it("fica vazio quando não há vendas", () => {
+    render(<Podio vendedores={[]} />);
+
+    expect(screen.queryByText("1º")).toBeNull();
     expect(screen.getByText(/pódio aparece/i)).toBeInTheDocument();
   });
 });
