@@ -5,7 +5,7 @@ const sql = readFileSync(`${process.cwd()}/drizzle/migrations/0012_metas_diarias
 describe("permissões da meta diária", () => {
   it("ativa RLS e concede somente leitura pública", () => {
     expect(sql).toMatch(/ALTER TABLE public\.metas_diarias ENABLE ROW LEVEL SECURITY/i);
-    expect(sql).toMatch(/GRANT SELECT ON public\.metas_diarias TO anon;/i);
+    expect(readFileSync(`${process.cwd()}/drizzle/migrations/0013_metas_diarias_leitura_admin.sql`, "utf8")).toMatch(/REVOKE SELECT ON public\.metas_diarias FROM anon/i);
     expect(sql).not.toMatch(/GRANT (?:ALL|INSERT|UPDATE|DELETE).*ON public\.metas_diarias TO anon/i);
   });
   for (const cmd of ["INSERT", "UPDATE", "DELETE"]) {

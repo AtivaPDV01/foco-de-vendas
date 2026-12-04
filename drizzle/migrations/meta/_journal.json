@@ -92,6 +92,13 @@
       "when": 1796304060972,
       "tag": "0012_metas_diarias_flexiveis",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796423235325,
+      "tag": "0013_metas_diarias_leitura_admin",
+      "breakpoints": true
     }
   ]
 }
