@@ -1,5 +1,8 @@
 # Roadmap
 
+## Pausa noturna do Mercaflow
+- [x] Ajustar e conferir os agendamentos: a cada 5 minutos de 07:45 a 20:40 (Brasília), pausa de 20:45 a 07:45; sincronização manual preservada
+
 ## Pódio e homenagem de novembro
 - [x] Pódio geral e pódio da loja mostram as 3 primeiras posições, com teste próprio
 - [x] Somente a homenagem com fotos mantém apenas 2º e 3º lugares
