@@ -190,9 +190,13 @@ export const getCampanha = createServerFn({ method: "GET" })
       .maybeSingle();
     if (error) throw new Error(error.message);
     if (!c) return null;
-    const itens = [...(c.campanha_produtos ?? [])]
+    const { urlFotoCampanha } = await import("@/lib/fotos-campanha");
+    // Expose only versioned images referenced by the publicly visible campaign.
+    const itens = await Promise.all([...(c.campanha_produtos ?? [])]
       .sort((a, b) => a.ordem - b.ordem || a.nome.localeCompare(b.nome))
-      .map((p) => ({ id: p.id, nome: p.nome, imagem: p.imagem_url, id_produto: p.id_produto_mercaflow, meta: p.meta }));
+      .map(async (p) => ({ id: p.id, nome: p.nome, imagem: await urlFotoCampanha(
+        p.id, p.imagem_url, [process.env["SUPABASE_URL"]!, `https://${process.env["SUPABASE_PROJECT_ID"]}.supabase.co`],
+      ), id_produto: p.id_produto_mercaflow, meta: p.meta })));
     return { nome: c.nome, itens };
   });
 
@@ -201,6 +205,7 @@ export const campanhaQuery = (mes: string) =>
     queryKey: ["campanha", mes],
     queryFn: () => getCampanha({ data: { mes } }),
     staleTime: 5 * 60_000,
+    refetchInterval: 5 * 60_000,
   });
 
 // ---------- Variação de posição (foto do ranking tirada todo dia às 00:05) ----------

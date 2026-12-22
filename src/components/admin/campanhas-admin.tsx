@@ -10,22 +10,24 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatarNumero } from "@/lib/comissao";
 import { mesAtualSP, nomeMes } from "@/lib/datas";
 import { produtosMercaflow } from "@/lib/mercaflow.functions";
+import { apagarFotoCampanha, BUCKET_CAMPANHA, referenciaFotoCampanha, urlFotoCampanha } from "@/lib/fotos-campanha";
 
 type Produto = {
   id: string;
   nome: string;
   imagem_url: string | null;
+  imagem?: string | null;
   id_produto_mercaflow: number | null;
   meta: number | null;
   ordem: number;
 };
 
-const BUCKET = "campanha-produtos";
-/** Link da foto válido por 10 anos (o bucket é privado). */
-const VALIDADE_FOTO_S = 10 * 365 * 24 * 3600;
+const BUCKET = BUCKET_CAMPANHA;
+const origemFotos = [import.meta.env["VITE_SUPABASE_URL"], `https://${import.meta.env["VITE_SUPABASE_PROJECT_ID"]}.supabase.co`];
 
 const campanhaAdminQuery = (mes: string) => ({
   queryKey: ["admin-campanha", mes],
+  refetchInterval: 5 * 60_000,
   queryFn: async () => {
     const { data, error } = await supabase
       .from("campanhas")
@@ -35,7 +37,10 @@ const campanhaAdminQuery = (mes: string) => ({
     if (error) throw error;
     if (!data) return null;
     const produtos = [...(data.campanha_produtos ?? [])].sort((a, b) => a.ordem - b.ordem || a.nome.localeCompare(b.nome));
-    return { id: data.id, nome: data.nome, produtos: produtos as Produto[] };
+    const fotos = await Promise.all(produtos.map(async (p) => ({
+      ...p, imagem: await urlFotoCampanha(p.id, p.imagem_url, origemFotos),
+    })));
+    return { id: data.id, nome: data.nome, produtos: fotos as Produto[] };
   },
 });
 
@@ -86,6 +91,13 @@ export function CampanhasAdmin() {
     const { error } = await supabase.from("campanha_produtos").delete().eq("id", p.id);
     if (error) {
       toast.error("Não foi possível remover o produto.");
+      return;
+    }
+    try {
+      await apagarFotoCampanha(supabase.storage.from(BUCKET), p.imagem_url, origemFotos);
+    } catch {
+      toast.error("Produto removido, mas não foi possível descartar o arquivo antigo da foto.");
+      atualizar();
       return;
     }
     toast.success("Produto removido.");
@@ -145,8 +157,8 @@ export function CampanhasAdmin() {
             {campanha.produtos.map((p, i) => (
               <li key={p.id} className="flex items-center gap-3 py-3">
                 <div className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-muted/60 p-1">
-                  {p.imagem_url ? (
-                    <img src={p.imagem_url} alt={p.nome} className="h-full w-full object-contain" />
+                  {p.imagem ? (
+                    <img src={p.imagem} alt={p.nome} className="h-full w-full object-contain" />
                   ) : (
                     <Package className="size-5 text-muted-foreground" />
                   )}
@@ -225,7 +237,7 @@ function FormProduto({
   const [idProduto, setIdProduto] = useState(produto?.id_produto_mercaflow?.toString() ?? "");
   const [meta, setMeta] = useState(produto?.meta?.toString() ?? "");
   const [foto, setFoto] = useState<File | null>(null);
-  const [previa, setPrevia] = useState<string | null>(produto?.imagem_url ?? null);
+  const [previa, setPrevia] = useState<string | null>(produto?.imagem ?? null);
   const [salvando, setSalvando] = useState(false);
   const inputFoto = useRef<HTMLInputElement>(null);
 
@@ -236,17 +248,20 @@ function FormProduto({
     return () => URL.revokeObjectURL(url);
   }, [foto]);
 
+  useEffect(() => {
+    if (!foto) setPrevia(produto?.imagem ?? null);
+  }, [foto, produto?.imagem]);
+
   async function enviarFoto(arquivo: File) {
     const ext = (arquivo.name.split(".").pop() ?? "png").toLowerCase().replace(/[^a-z0-9]/g, "") || "png";
     const caminho = `${campanhaId}/${crypto.randomUUID()}.${ext}`;
     const { error } = await supabase.storage.from(BUCKET).upload(caminho, arquivo, {
       contentType: arquivo.type || "image/png",
+      cacheControl: "0",
       upsert: false,
     });
     if (error) throw error;
-    const { data, error: erroLink } = await supabase.storage.from(BUCKET).createSignedUrl(caminho, VALIDADE_FOTO_S);
-    if (erroLink || !data) throw erroLink ?? new Error("sem link");
-    return data.signedUrl;
+    return referenciaFotoCampanha(caminho);
   }
 
   async function salvar(e: FormEvent) {
@@ -275,16 +290,28 @@ function FormProduto({
       return;
     }
     setSalvando(true);
+    let fotoNova: string | null = null;
+    let gravado = false;
     try {
-      const imagem_url = foto ? await enviarFoto(foto) : (produto?.imagem_url ?? null);
+      fotoNova = foto ? await enviarFoto(foto) : null;
+      const imagem_url = fotoNova ?? produto?.imagem_url ?? null;
       const campos = { nome: n, imagem_url, id_produto_mercaflow: idNum, meta: metaNum };
       const { error } = produto
         ? await supabase.from("campanha_produtos").update(campos).eq("id", produto.id)
         : await supabase.from("campanha_produtos").insert({ ...campos, campanha_id: campanhaId, ordem: proximaOrdem });
       if (error) throw error;
+      gravado = true;
+      if (fotoNova && produto?.imagem_url) {
+        try { await apagarFotoCampanha(supabase.storage.from(BUCKET), produto.imagem_url, origemFotos); }
+        catch { toast.error("Foto atualizada, mas não foi possível descartar o arquivo antigo."); }
+      }
       toast.success(produto ? "Produto atualizado." : "Produto adicionado à campanha!");
       aoSalvar();
     } catch {
+      if (fotoNova && !gravado) {
+        try { await apagarFotoCampanha(supabase.storage.from(BUCKET), fotoNova, origemFotos); }
+        catch { toast.error("A foto enviada não pôde ser descartada. Tente remover o produto antes de reenviar."); }
+      }
       toast.error("Não foi possível salvar o produto.");
     } finally {
       setSalvando(false);

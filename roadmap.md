@@ -1,5 +1,11 @@
 # Roadmap
 
+## Correções de segurança selecionadas
+- [x] Impedir privilégios automáticos no cadastro e restringir consultas de papéis ao próprio usuário
+- [x] Fotos com endereços versionados e descarte ao substituir/remover; testes e tela verificados
+- [x] Atualizar somente os achados selecionados: 3 grupos corrigidos e 2 públicos intencionais desconsiderados
+- [ ] Confirmar com o dono o grupo sobre desempenho público por produto; aguarda aprovação para desconsiderar sem esconder o recurso
+
 ## Aline Franciele no ranking geral
 - [x] Somar as três lojas em uma única linha somente no ranking geral de vendedores
 - [x] Exibir a observação pequena "Vendas de Itupeva, Eloy e Jacaré somadas"

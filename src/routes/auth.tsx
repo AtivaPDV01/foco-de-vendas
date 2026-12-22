@@ -79,7 +79,7 @@ function AuthPage() {
             <p className="mt-1 text-sm text-muted-foreground">
               {modo === "entrar"
                 ? "Entre para acessar a agenda e administrar as vendas."
-                : "A primeira conta criada vira a responsável pela administração."}
+                : "Criar uma conta não concede acesso administrativo. Somente o responsável autorizado pode editar a plataforma."}
             </p>
             <form onSubmit={enviar} className="mt-6 space-y-4">
               <div className="space-y-1.5">

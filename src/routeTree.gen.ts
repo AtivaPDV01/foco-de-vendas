@@ -16,6 +16,7 @@ import { Route as DiaRouteImport } from './routes/dia'
 import { Route as ExtratoRouteImport } from './routes/extrato'
 import { Route as LojaRouteImport } from './routes/loja'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as ApiPublicCampanhaFotoRouteImport } from './routes/api/public/campanha-foto'
 import { Route as ApiPublicJobsSincronizarMercaflowRouteImport } from './routes/api/public/jobs/sincronizar-mercaflow'
 import { Route as ApiPublicJobsSnapshotRankingRouteImport } from './routes/api/public/jobs/snapshot-ranking'
 import { Route as ApiPublicJobsWhatsappGerentesRouteImport } from './routes/api/public/jobs/whatsapp-gerentes'
@@ -54,6 +55,11 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiPublicCampanhaFotoRoute = ApiPublicCampanhaFotoRouteImport.update({
+  id: '/api/public/campanha-foto',
+  path: '/api/public/campanha-foto',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicJobsSincronizarMercaflowRoute =
   ApiPublicJobsSincronizarMercaflowRouteImport.update({
     id: '/api/public/jobs/sincronizar-mercaflow',
@@ -80,6 +86,7 @@ export interface FileRoutesByFullPath {
   '/extrato': typeof ExtratoRoute
   '/loja': typeof LojaRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/api/public/campanha-foto': typeof ApiPublicCampanhaFotoRoute
   '/api/public/jobs/sincronizar-mercaflow': typeof ApiPublicJobsSincronizarMercaflowRoute
   '/api/public/jobs/snapshot-ranking': typeof ApiPublicJobsSnapshotRankingRoute
   '/api/public/jobs/whatsapp-gerentes': typeof ApiPublicJobsWhatsappGerentesRoute
@@ -91,6 +98,7 @@ export interface FileRoutesByTo {
   '/extrato': typeof ExtratoRoute
   '/loja': typeof LojaRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/api/public/campanha-foto': typeof ApiPublicCampanhaFotoRoute
   '/api/public/jobs/sincronizar-mercaflow': typeof ApiPublicJobsSincronizarMercaflowRoute
   '/api/public/jobs/snapshot-ranking': typeof ApiPublicJobsSnapshotRankingRoute
   '/api/public/jobs/whatsapp-gerentes': typeof ApiPublicJobsWhatsappGerentesRoute
@@ -104,6 +112,7 @@ export interface FileRoutesById {
   '/extrato': typeof ExtratoRoute
   '/loja': typeof LojaRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/api/public/campanha-foto': typeof ApiPublicCampanhaFotoRoute
   '/api/public/jobs/sincronizar-mercaflow': typeof ApiPublicJobsSincronizarMercaflowRoute
   '/api/public/jobs/snapshot-ranking': typeof ApiPublicJobsSnapshotRankingRoute
   '/api/public/jobs/whatsapp-gerentes': typeof ApiPublicJobsWhatsappGerentesRoute
@@ -117,6 +126,7 @@ export interface FileRouteTypes {
     | '/extrato'
     | '/loja'
     | '/admin'
+    | '/api/public/campanha-foto'
     | '/api/public/jobs/sincronizar-mercaflow'
     | '/api/public/jobs/snapshot-ranking'
     | '/api/public/jobs/whatsapp-gerentes'
@@ -128,6 +138,7 @@ export interface FileRouteTypes {
     | '/extrato'
     | '/loja'
     | '/admin'
+    | '/api/public/campanha-foto'
     | '/api/public/jobs/sincronizar-mercaflow'
     | '/api/public/jobs/snapshot-ranking'
     | '/api/public/jobs/whatsapp-gerentes'
@@ -140,6 +151,7 @@ export interface FileRouteTypes {
     | '/extrato'
     | '/loja'
     | '/_authenticated/admin'
+    | '/api/public/campanha-foto'
     | '/api/public/jobs/sincronizar-mercaflow'
     | '/api/public/jobs/snapshot-ranking'
     | '/api/public/jobs/whatsapp-gerentes'
@@ -152,6 +164,7 @@ export interface RootRouteChildren {
   DiaRoute: typeof DiaRoute
   ExtratoRoute: typeof ExtratoRoute
   LojaRoute: typeof LojaRoute
+  ApiPublicCampanhaFotoRoute: typeof ApiPublicCampanhaFotoRoute
   ApiPublicJobsSincronizarMercaflowRoute: typeof ApiPublicJobsSincronizarMercaflowRoute
   ApiPublicJobsSnapshotRankingRoute: typeof ApiPublicJobsSnapshotRankingRoute
   ApiPublicJobsWhatsappGerentesRoute: typeof ApiPublicJobsWhatsappGerentesRoute
@@ -208,6 +221,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/campanha-foto': {
+      id: '/api/public/campanha-foto'
+      path: '/api/public/campanha-foto'
+      fullPath: '/api/public/campanha-foto'
+      preLoaderRoute: typeof ApiPublicCampanhaFotoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/jobs/sincronizar-mercaflow': {
       id: '/api/public/jobs/sincronizar-mercaflow'
       path: '/api/public/jobs/sincronizar-mercaflow'
@@ -250,6 +270,7 @@ const rootRouteChildren: RootRouteChildren = {
   DiaRoute: DiaRoute,
   ExtratoRoute: ExtratoRoute,
   LojaRoute: LojaRoute,
+  ApiPublicCampanhaFotoRoute: ApiPublicCampanhaFotoRoute,
   ApiPublicJobsSincronizarMercaflowRoute:
     ApiPublicJobsSincronizarMercaflowRoute,
   ApiPublicJobsSnapshotRankingRoute: ApiPublicJobsSnapshotRankingRoute,
