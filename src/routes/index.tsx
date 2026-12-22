@@ -22,9 +22,7 @@ import { dataBR, mesAtualSP, nomeMes, somarMes } from "@/lib/datas";
 import { rankingVendedores } from "@/lib/ranking";
 
 export const Route = createFileRoute("/")({
-  validateSearch: (
-    search: Record<string, unknown>,
-  ): { mes?: string | undefined; loja?: string | undefined } => {
+  validateSearch: (search: Record<string, unknown>): { mes?: string | undefined; loja?: string | undefined } => {
     const mes = search["mes"];
     const loja = search["loja"];
     return {
@@ -66,15 +64,9 @@ function Index() {
   const mes = painel.mes.slice(0, 7);
   const { data: campanha } = useSuspenseQuery(campanhaQuery(mes));
   const lojaValida = loja && painel.lojas.some((l) => l.loja === loja) ? loja : undefined;
-  const { data: produtos } = useQuery({
-    ...produtosQuery(mes, lojaValida),
-    placeholderData: keepPreviousData,
-  });
+  const { data: produtos } = useQuery({ ...produtosQuery(mes, lojaValida), placeholderData: keepPreviousData });
   const { data: variacoes } = useQuery(variacoesQuery(mes));
-  const vendedores = useMemo(
-    () => rankingVendedores(painel.vendedores, lojaValida),
-    [painel.vendedores, lojaValida],
-  );
+  const vendedores = useMemo(() => rankingVendedores(painel.vendedores, lojaValida), [painel.vendedores, lojaValida]);
   const selos = useMemo(
     () =>
       selosDoRanking(vendedores, {
@@ -176,12 +168,7 @@ function Index() {
         <select
           id="filtro-loja"
           value={lojaValida ?? ""}
-          onChange={(e) =>
-            navigate({
-              search: (s) => ({ ...s, loja: e.target.value || undefined }),
-              replace: true,
-            })
-          }
+          onChange={(e) => navigate({ search: (s) => ({ ...s, loja: e.target.value || undefined }), replace: true })}
           className="h-10 min-w-52 flex-1 rounded-full border border-border bg-card/70 px-4 text-sm outline-none focus:border-sun sm:flex-none"
         >
           <option value="">Todas as lojas</option>
@@ -203,10 +190,7 @@ function Index() {
       </section>
 
       <div className="mt-5">
-        <Podio
-          vendedores={vendedores}
-          titulo={lojaValida ? `Pódio · ${lojaValida}` : "Pódio geral"}
-        />
+        <Podio vendedores={vendedores} titulo={lojaValida ? `Pódio · ${lojaValida}` : "Pódio geral"} />
       </div>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-[1.4fr_1fr]">
@@ -221,7 +205,7 @@ function Index() {
         <RankingLojas lojas={painel.lojas} mes={mes} variacoes={variacoes?.lojas} />
       </div>
 
-      {produtos?.length || campanha?.itens.length ? (
+      {(produtos?.length || campanha?.itens.length) ? (
         <div className="mt-5">
           <DesempenhoProdutos campanha={campanha} vendas={produtos ?? []} loja={lojaValida} />
         </div>

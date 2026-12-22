@@ -1,18 +1,6 @@
 import type React from "react";
 import { useState } from "react";
-import {
-  CalendarCheck,
-  Crown,
-  Flame,
-  Gem,
-  Medal,
-  Search,
-  Store,
-  Target,
-  Thermometer,
-  Trophy,
-  Users,
-} from "lucide-react";
+import { CalendarCheck, Crown, Flame, Gem, Medal, Search, Store, Target, Thermometer, Trophy, Users } from "lucide-react";
 import {
   comissaoLoja,
   comissaoVendedor,
@@ -26,20 +14,12 @@ import {
 } from "@/lib/comissao";
 import type { Selo } from "@/lib/conquistas";
 import { dataBR, diaDaSemana, diasNoMes, hojeSP, mesAtualSP, somarDias } from "@/lib/datas";
-import type {
-  Destaque,
-  LojaDestaque,
-  LojaRanking,
-  Painel,
-  VendedorRanking,
-} from "@/lib/painel.functions";
+import type { Destaque, LojaDestaque, LojaRanking, Painel, VendedorRanking } from "@/lib/painel.functions";
 import { cn } from "@/lib/utils";
 
 export function iniciais(nome: string) {
   const partes = nome.split(" ").filter((p) => p.length > 2 || /^[A-Z]/.test(p));
-  return (
-    (partes[0]?.[0] ?? "") + (partes.length > 1 ? (partes[partes.length - 1]?.[0] ?? "") : "")
-  ).toUpperCase();
+  return ((partes[0]?.[0] ?? "") + (partes.length > 1 ? (partes[partes.length - 1]?.[0] ?? "") : "")).toUpperCase();
 }
 
 const MEDALHA = [
@@ -60,15 +40,7 @@ const SITUACAO: Record<Ritmo["situacao"], { rotulo: string; classe: string }> = 
   "sem-meta": { rotulo: "", classe: "" },
 };
 
-export function MetaCard({
-  painel,
-  titulo = "Meta geral do mês",
-  compacta = false,
-}: {
-  painel: Painel;
-  titulo?: string;
-  compacta?: boolean;
-}) {
+export function MetaCard({ painel, titulo = "Meta geral do mês", compacta = false }: { painel: Painel; titulo?: string; compacta?: boolean }) {
   const mes = painel.mes.slice(0, 7);
   const pct = progressoMeta(painel.total, painel.meta);
   const restante = painel.meta ? Math.max(painel.meta - painel.total, 0) : 0;
@@ -76,19 +48,11 @@ export function MetaCard({
   const ehMesAtual = mes === atual;
   const fechado = mes < atual;
   const totalDias = diasNoMes(mes);
-  const ritmo = ritmoMeta(
-    painel.total,
-    painel.meta,
-    ehMesAtual ? Number(hojeSP().slice(8, 10)) : totalDias,
-    totalDias,
-  );
+  const ritmo = ritmoMeta(painel.total, painel.meta, ehMesAtual ? Number(hojeSP().slice(8, 10)) : totalDias, totalDias);
   const batida = painel.meta !== null && painel.total >= painel.meta;
   // Termômetro: ritmo atual em relação ao necessário (100% = no ritmo exato).
-  const temperatura = batida
-    ? 100
-    : ritmo.ritmoNecessario > 0
-      ? Math.min((ritmo.ritmoAtual / ritmo.ritmoNecessario) * 100, 100)
-      : 0;
+  const temperatura =
+    batida ? 100 : ritmo.ritmoNecessario > 0 ? Math.min((ritmo.ritmoAtual / ritmo.ritmoNecessario) * 100, 100) : 0;
   const situacao = SITUACAO[ritmo.situacao];
 
   return (
@@ -98,9 +62,7 @@ export function MetaCard({
           <Target className="size-4 text-sun" /> {titulo}
         </div>
         {painel.meta && ehMesAtual ? (
-          <span className={cn("rounded-full px-3 py-1 text-xs font-bold", situacao.classe)}>
-            {situacao.rotulo}
-          </span>
+          <span className={cn("rounded-full px-3 py-1 text-xs font-bold", situacao.classe)}>{situacao.rotulo}</span>
         ) : null}
       </div>
 
@@ -158,66 +120,41 @@ export function MetaCard({
 
           {ehMesAtual ? (
             <>
-              {!compacta && (
-                <div className="mt-5 grid gap-3 sm:grid-cols-3">
-                  <Caixa
-                    rotulo={batida ? "Meta batida! Excedente" : "Faltam"}
-                    valor={`${formatarNumero(batida ? painel.total - painel.meta : restante)} un.`}
-                  />
-                  <Caixa
-                    rotulo="Ritmo atual"
-                    valor={`${formatarNumero(Math.round(ritmo.ritmoAtual))} un./dia`}
-                  />
-                  <Caixa
-                    rotulo={batida ? "Dias restantes" : "Ritmo necessário"}
-                    valor={
-                      batida
-                        ? `${ritmo.diasRestantes} dias`
-                        : `${formatarNumero(ritmo.ritmoNecessario)} un./dia`
-                    }
-                  />
-                </div>
-              )}
+              {!compacta && <div className="mt-5 grid gap-3 sm:grid-cols-3">
+                <Caixa
+                  rotulo={batida ? "Meta batida! Excedente" : "Faltam"}
+                  valor={`${formatarNumero(batida ? painel.total - painel.meta : restante)} un.`}
+                />
+                <Caixa rotulo="Ritmo atual" valor={`${formatarNumero(Math.round(ritmo.ritmoAtual))} un./dia`} />
+                <Caixa
+                  rotulo={batida ? "Dias restantes" : "Ritmo necessário"}
+                  valor={batida ? `${ritmo.diasRestantes} dias` : `${formatarNumero(ritmo.ritmoNecessario)} un./dia`}
+                />
+              </div>}
 
-              <div
-                className={
-                  compacta
-                    ? "mt-5 border-t border-border pt-4"
-                    : "mt-5 grid items-center gap-5 rounded-2xl bg-muted/40 p-4 sm:grid-cols-[1fr_auto]"
-                }
-              >
-                {!compacta && (
-                  <div>
-                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                      <Thermometer className="size-4 text-ember" /> Termômetro de ritmo
-                    </div>
-                    <div className="relative mt-3 h-3 rounded-full bg-[linear-gradient(90deg,var(--color-flame),var(--color-ember),var(--color-sun),var(--color-success))]">
-                      <span
-                        className="absolute top-1/2 size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-background bg-foreground shadow transition-[left] duration-1000"
-                        style={{ left: `${temperatura}%` }}
-                      />
-                    </div>
-                    <div className="mt-1.5 flex justify-between text-[11px] font-semibold text-muted-foreground">
-                      <span>Frio</span>
-                      <span>No ritmo da meta</span>
-                    </div>
+              <div className={compacta ? "mt-5 border-t border-border pt-4" : "mt-5 grid items-center gap-5 rounded-2xl bg-muted/40 p-4 sm:grid-cols-[1fr_auto]"}>
+                {!compacta && <div>
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    <Thermometer className="size-4 text-ember" /> Termômetro de ritmo
                   </div>
-                )}
-                <div
-                  className={
-                    compacta
-                      ? "flex flex-wrap items-center justify-between gap-2"
-                      : "sm:border-l sm:border-border sm:pl-5 sm:text-right"
-                  }
-                >
+                  <div className="relative mt-3 h-3 rounded-full bg-[linear-gradient(90deg,var(--color-flame),var(--color-ember),var(--color-sun),var(--color-success))]">
+                    <span
+                      className="absolute top-1/2 size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-background bg-foreground shadow transition-[left] duration-1000"
+                      style={{ left: `${temperatura}%` }}
+                    />
+                  </div>
+                  <div className="mt-1.5 flex justify-between text-[11px] font-semibold text-muted-foreground">
+                    <span>Frio</span>
+                    <span>No ritmo da meta</span>
+                  </div>
+                </div>}
+                <div className={compacta ? "flex flex-wrap items-center justify-between gap-2" : "sm:border-l sm:border-border sm:pl-5 sm:text-right"}>
                   <p className="text-xs text-muted-foreground">Projeção de fechamento</p>
                   <p className="font-display text-2xl font-extrabold">
-                    {formatarNumero(ritmo.projecao)}{" "}
-                    <span className="text-sm font-semibold text-muted-foreground">un.</span>
+                    {formatarNumero(ritmo.projecao)} <span className="text-sm font-semibold text-muted-foreground">un.</span>
                   </p>
                   <p className="text-xs font-bold text-sun">
-                    {ritmo.projecaoPct.toLocaleString("pt-BR", { maximumFractionDigits: 0 })}% da
-                    meta
+                    {ritmo.projecaoPct.toLocaleString("pt-BR", { maximumFractionDigits: 0 })}% da meta
                   </p>
                 </div>
               </div>
@@ -262,8 +199,7 @@ const ESTILO_SELO: Record<string, string> = {
 
 function IconeSelo({ selo }: { selo: Selo }) {
   const c = "size-3";
-  if (selo.id === "faixa")
-    return selo.faixa === "diamante" ? <Gem className={c} /> : <Medal className={c} />;
+  if (selo.id === "faixa") return selo.faixa === "diamante" ? <Gem className={c} /> : <Medal className={c} />;
   if (selo.id === "destaque") return <Flame className={c} />;
   if (selo.id === "lider-loja") return <Crown className={c} />;
   return <CalendarCheck className={c} />;
@@ -312,9 +248,7 @@ export function DestaqueCard({ destaque }: { destaque: Destaque | null }) {
               {iniciais(destaque.vendedor)}
             </div>
             <div className="min-w-0">
-              <p className="truncate font-display text-2xl font-bold md:text-3xl">
-                {destaque.vendedor}
-              </p>
+              <p className="truncate font-display text-2xl font-bold md:text-3xl">{destaque.vendedor}</p>
               <p className="flex items-center gap-1 text-sm text-muted-foreground">
                 <Store className="size-3.5" /> {destaque.loja}
               </p>
@@ -359,8 +293,7 @@ export function LojaDestaqueCard({ loja }: { loja: LojaDestaque | null }) {
             <div className="min-w-0">
               <p className="truncate font-display text-2xl font-bold md:text-3xl">{loja.loja}</p>
               <p className="flex items-center gap-1 text-sm text-muted-foreground">
-                <Users className="size-3.5" /> {loja.vendedores}{" "}
-                {loja.vendedores === 1 ? "vendedor" : "vendedores"} no dia
+                <Users className="size-3.5" /> {loja.vendedores} {loja.vendedores === 1 ? "vendedor" : "vendedores"} no dia
               </p>
             </div>
           </div>
@@ -409,9 +342,7 @@ export function Podio({
         {acao}
       </div>
       {top.length === 0 ? (
-        <p className="mt-6 text-sm text-muted-foreground">
-          O pódio aparece assim que houver vendas no mês.
-        </p>
+        <p className="mt-6 text-sm text-muted-foreground">O pódio aparece assim que houver vendas no mês.</p>
       ) : (
         <div className="mt-8 grid grid-cols-3 items-end gap-3 md:gap-6">
           {ordem.map((i) => {
@@ -428,9 +359,7 @@ export function Podio({
                   className={cn(
                     "flex items-center justify-center rounded-full border-4 bg-card font-display font-extrabold",
                     med.anel,
-                    i === 0
-                      ? "size-20 text-2xl md:size-24 md:text-3xl glow-sun"
-                      : "size-16 text-xl md:size-20",
+                    i === 0 ? "size-20 text-2xl md:size-24 md:text-3xl glow-sun" : "size-16 text-xl md:size-20",
                   )}
                 >
                   {iniciais(v.vendedor)}
@@ -439,18 +368,11 @@ export function Podio({
                   {v.vendedor}
                 </p>
                 <p className="text-xs text-muted-foreground">{v.loja}</p>
-                {v.detalhe && (
-                  <p className="mt-0.5 text-[10px] leading-tight text-muted-foreground">
-                    {v.detalhe}
-                  </p>
-                )}
+                {v.detalhe && <p className="mt-0.5 text-[10px] leading-tight text-muted-foreground">{v.detalhe}</p>}
                 <p className="mt-2 font-display text-lg font-extrabold md:text-2xl">
-                  {formatarNumero(v.quantidade)}{" "}
-                  <span className="text-xs font-semibold text-muted-foreground">un.</span>
+                  {formatarNumero(v.quantidade)} <span className="text-xs font-semibold text-muted-foreground">un.</span>
                 </p>
-                <p className="text-sm font-bold text-sun">
-                  {formatarBRL(comissaoVendedor(v.quantidade, v.campanha))}
-                </p>
+                <p className="text-sm font-bold text-sun">{formatarBRL(comissaoVendedor(v.quantidade, v.campanha))}</p>
                 <div
                   className={cn(
                     "mt-4 flex w-full items-start justify-center rounded-t-2xl pt-3",
@@ -478,8 +400,7 @@ export function Podio({
 
 /** Selo de variação de posição em relação a ontem: ▲ subiu, ▼ caiu, = manteve, NOVO se não estava no ranking. */
 export function Variacao({ atual, anterior }: { atual: number; anterior: number | undefined }) {
-  const base =
-    "inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none";
+  const base = "inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none";
   if (anterior === undefined) {
     return <span className={cn(base, "bg-sun/15 text-sun")}>NOVO</span>;
   }
@@ -489,7 +410,11 @@ export function Variacao({ atual, anterior }: { atual: number; anterior: number 
   return <span className={cn(base, "bg-muted text-muted-foreground")}>=</span>;
 }
 
-const normalizar = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const normalizar = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase();
 
 const PAGINA = 10;
 
@@ -516,9 +441,7 @@ export function RankingVendedores({
   const termo = normalizar(busca.trim());
   const posicaoDe = new Map(vendedores.map((v, i) => [`${v.vendedor}|${v.loja}`, i + 1]));
   const filtrados = termo
-    ? vendedores.filter(
-        (v) => normalizar(v.vendedor).includes(termo) || normalizar(v.loja).includes(termo),
-      )
+    ? vendedores.filter((v) => normalizar(v.vendedor).includes(termo) || normalizar(v.loja).includes(termo))
     : null;
   const exibidos = filtrados ?? vendedores.slice(0, visivel);
   const tudoVisivel = visivel >= vendedores.length;
@@ -566,19 +489,9 @@ export function RankingVendedores({
                       !filtrados && i >= PAGINA && "animate-rise",
                     )}
                   >
-                    <span
-                      className={cn(
-                        "flex items-center gap-1.5 font-display text-lg font-extrabold",
-                        corPosicao(pos - 1),
-                      )}
-                    >
+                    <span className={cn("flex items-center gap-1.5 font-display text-lg font-extrabold", corPosicao(pos - 1))}>
                       {pos}º
-                      {variacoes && !v.detalhe && (
-                        <Variacao
-                          atual={pos}
-                          anterior={variacoes[`${v.vendedor}|${v.loja}`] ?? variacoes[v.vendedor]}
-                        />
-                      )}
+                      {variacoes && !v.detalhe && <Variacao atual={pos} anterior={(variacoes[`${v.vendedor}|${v.loja}`] ?? variacoes[v.vendedor])} />}
                     </span>
                     <div className="flex min-w-0 items-center gap-3">
                       <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-bold">
@@ -587,21 +500,14 @@ export function RankingVendedores({
                       <div className="min-w-0">
                         <p className="truncate font-semibold">{v.vendedor}</p>
                         <p className="truncate text-xs text-muted-foreground">{v.loja}</p>
-                        {v.detalhe && (
-                          <p className="mt-0.5 text-[10px] leading-tight text-muted-foreground">
-                            {v.detalhe}
-                          </p>
-                        )}
+                        {v.detalhe && <p className="mt-0.5 text-[10px] leading-tight text-muted-foreground">{v.detalhe}</p>}
                         <Selos selos={selos?.get(v.vendedor)} className="mt-1" />
                       </div>
                     </div>
                     <div className="text-right sm:contents">
                       <p className="font-display font-bold sm:text-right">
                         {formatarNumero(v.quantidade)}
-                        <span className="text-xs font-medium text-muted-foreground sm:hidden">
-                          {" "}
-                          un.
-                        </span>
+                        <span className="text-xs font-medium text-muted-foreground sm:hidden"> un.</span>
                       </p>
                       <p className="text-sm font-bold text-sun sm:text-right">
                         {formatarBRL(comissaoVendedor(v.quantidade, v.campanha))}
@@ -616,9 +522,7 @@ export function RankingVendedores({
             <div className="mt-4 text-center">
               <button
                 type="button"
-                onClick={() =>
-                  setVisivel(tudoVisivel ? PAGINA : Math.min(visivel + PAGINA, vendedores.length))
-                }
+                onClick={() => setVisivel(tudoVisivel ? PAGINA : Math.min(visivel + PAGINA, vendedores.length))}
                 className="rounded-full border border-border px-5 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:border-sun hover:text-foreground"
               >
                 {tudoVisivel ? "Mostrar menos" : "Ver mais"}
@@ -666,14 +570,19 @@ export function RankingLojas({
             <li key={l.loja}>
               <div className="flex items-baseline justify-between gap-3">
                 <p className="min-w-0 truncate font-semibold">
-                  <span className={cn("mr-2 font-display font-extrabold", corPosicao(i))}>
+                  <span
+                    className={cn(
+                      "mr-2 font-display font-extrabold",
+                      corPosicao(i),
+                    )}
+                  >
                     {i + 1}º
                   </span>
-                  {variacoes && <Variacao atual={i + 1} anterior={variacoes[l.loja]} />} {l.loja}
+                  {variacoes && <Variacao atual={i + 1} anterior={variacoes[l.loja]} />}{" "}
+                  {l.loja}
                 </p>
                 <p className="shrink-0 font-display font-bold">
-                  {formatarNumero(l.quantidade)}{" "}
-                  <span className="text-xs text-muted-foreground">un.</span>
+                  {formatarNumero(l.quantidade)} <span className="text-xs text-muted-foreground">un.</span>
                 </p>
               </div>
               <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-muted">
@@ -686,9 +595,7 @@ export function RankingLojas({
                 <span>
                   {l.vendedores} {l.vendedores === 1 ? "vendedor" : "vendedores"}
                 </span>
-                <span className="font-bold text-sun">
-                  Comissão {formatarBRL(comissaoLoja(l.quantidade, l.campanha))}
-                </span>
+                <span className="font-bold text-sun">Comissão {formatarBRL(comissaoLoja(l.quantidade, l.campanha))}</span>
               </div>
             </li>
           ))}

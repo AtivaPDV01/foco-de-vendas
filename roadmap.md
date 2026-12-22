@@ -1,27 +1,22 @@
 # Roadmap
 
 ## Aline Franciele no ranking geral
-
 - [x] Somar as três lojas em uma única linha somente no ranking geral de vendedores
 - [x] Exibir a observação pequena "Vendas de Itupeva, Eloy e Jacaré somadas"
 - [x] Manter Letícia, Maria Clara, Luana da Silva, visões por loja e ranking das lojas separados
 - [x] Validar totais reais de dezembro, filtros e 68 testes automatizados
 
 ## Pausa noturna do Mercaflow
-
 - [x] Ajustar e conferir os agendamentos: a cada 5 minutos de 07:45 a 20:40 (Brasília), pausa de 20:45 a 07:45; sincronização manual preservada
 
 ## Pódio e homenagem de novembro
-
 - [x] Pódio geral e pódio da loja mostram as 3 primeiras posições, com teste próprio
 - [x] Somente a homenagem com fotos mantém apenas 2º e 3º lugares
 
 ## Ajuste da homenagem de novembro
-
 - [x] Retirar Gabriela, ajustar título e verificar navegação entre Dayse e Ana no celular e computador
 
 ## Meta diária flexível
-
 - [x] Meta automática com ajuste por data no Admin e leitura pública (toda a rede)
 - [x] Card abaixo do título, progresso motivador e confetes ao atingir a meta
 - [x] Simplificar a meta geral sem alterar a visão Minha Loja
