@@ -7,10 +7,34 @@ import { hojeSP, mesAtualSP, somarDias } from "@/lib/datas";
 
 // `quantidade` é o total de unidades; `campanha` é quantas delas pagam comissão reduzida.
 // `dias` = dias com venda no mês (só no painel do mês).
-export type VendedorRanking = { vendedor: string; loja: string; quantidade: number; campanha: number; dias?: number };
-export type LojaRanking = { loja: string; quantidade: number; campanha: number; vendedores: number };
-export type Destaque = { data: string; vendedor: string; loja: string; quantidade: number; campanha: number };
-export type LojaDestaque = { data: string; loja: string; quantidade: number; campanha: number; vendedores: number };
+export type VendedorRanking = {
+  vendedor: string;
+  loja: string;
+  quantidade: number;
+  campanha: number;
+  dias?: number;
+  detalhe?: string;
+};
+export type LojaRanking = {
+  loja: string;
+  quantidade: number;
+  campanha: number;
+  vendedores: number;
+};
+export type Destaque = {
+  data: string;
+  vendedor: string;
+  loja: string;
+  quantidade: number;
+  campanha: number;
+};
+export type LojaDestaque = {
+  data: string;
+  loja: string;
+  quantidade: number;
+  campanha: number;
+  vendedores: number;
+};
 
 export type Painel = {
   mes: string; // YYYY-MM-01
@@ -24,7 +48,12 @@ export type Painel = {
   loja_destaque: LojaDestaque | null;
 };
 
-const entrada = z.object({ mes: z.string().regex(/^\d{4}-\d{2}$/).optional() });
+const entrada = z.object({
+  mes: z
+    .string()
+    .regex(/^\d{4}-\d{2}$/)
+    .optional(),
+});
 
 function clientePublico() {
   const url = process.env["SUPABASE_URL"]!;
@@ -116,10 +145,15 @@ export type ProdutoDesempenho = {
   top_loja_qtd: number | null;
 };
 
-const entradaProdutos = z.object({ mes: z.string().regex(/^\d{4}-\d{2}$/), loja: z.string().max(200).optional() });
+const entradaProdutos = z.object({
+  mes: z.string().regex(/^\d{4}-\d{2}$/),
+  loja: z.string().max(200).optional(),
+});
 
 export const getProdutos = createServerFn({ method: "GET" })
-  .inputValidator((input: { mes: string; loja?: string | undefined }) => entradaProdutos.parse(input))
+  .inputValidator((input: { mes: string; loja?: string | undefined }) =>
+    entradaProdutos.parse(input),
+  )
   .handler(async ({ data }) => {
     const { data: lista, error } = await clientePublico().rpc("painel_produtos", {
       _mes: `${data.mes}-01`,
@@ -149,7 +183,10 @@ export type Extrato = {
   produtos: { id_produto: number; produto: string; quantidade: number }[];
 };
 
-const entradaExtrato = z.object({ mes: z.string().regex(/^\d{4}-\d{2}$/), vendedor: z.string().min(1).max(200) });
+const entradaExtrato = z.object({
+  mes: z.string().regex(/^\d{4}-\d{2}$/),
+  vendedor: z.string().min(1).max(200),
+});
 
 export const getExtrato = createServerFn({ method: "GET" })
   .inputValidator((input: { mes: string; vendedor: string }) => entradaExtrato.parse(input))
@@ -181,7 +218,9 @@ export type ItemCampanha = {
 export type Campanha = { nome: string; itens: ItemCampanha[] };
 
 export const getCampanha = createServerFn({ method: "GET" })
-  .inputValidator((input: { mes: string }) => z.object({ mes: z.string().regex(/^\d{4}-\d{2}$/) }).parse(input))
+  .inputValidator((input: { mes: string }) =>
+    z.object({ mes: z.string().regex(/^\d{4}-\d{2}$/) }).parse(input),
+  )
   .handler(async ({ data }): Promise<Campanha | null> => {
     const { data: c, error } = await clientePublico()
       .from("campanhas")
@@ -192,7 +231,13 @@ export const getCampanha = createServerFn({ method: "GET" })
     if (!c) return null;
     const itens = [...(c.campanha_produtos ?? [])]
       .sort((a, b) => a.ordem - b.ordem || a.nome.localeCompare(b.nome))
-      .map((p) => ({ id: p.id, nome: p.nome, imagem: p.imagem_url, id_produto: p.id_produto_mercaflow, meta: p.meta }));
+      .map((p) => ({
+        id: p.id,
+        nome: p.nome,
+        imagem: p.imagem_url,
+        id_produto: p.id_produto_mercaflow,
+        meta: p.meta,
+      }));
     return { nome: c.nome, itens };
   });
 
@@ -209,7 +254,9 @@ export type Variacoes = { vendedores: Record<string, number>; lojas: Record<stri
 
 /** Posição de cada vendedor/loja no ranking de ontem. Só existe para o mês atual. */
 export const getVariacoes = createServerFn({ method: "GET" })
-  .inputValidator((input: { mes: string }) => z.object({ mes: z.string().regex(/^\d{4}-\d{2}$/) }).parse(input))
+  .inputValidator((input: { mes: string }) =>
+    z.object({ mes: z.string().regex(/^\d{4}-\d{2}$/) }).parse(input),
+  )
   .handler(async ({ data }): Promise<Variacoes> => {
     if (data.mes !== mesAtualSP()) return { vendedores: {}, lojas: {} };
     const ontem = somarDias(hojeSP(), -1);
@@ -239,7 +286,9 @@ export const variacoesQuery = (mes: string) =>
 export type MetaLoja = { loja: string; quantidade: number };
 
 export const getMetasLoja = createServerFn({ method: "GET" })
-  .inputValidator((input: { mes: string }) => z.object({ mes: z.string().regex(/^\d{4}-\d{2}$/) }).parse(input))
+  .inputValidator((input: { mes: string }) =>
+    z.object({ mes: z.string().regex(/^\d{4}-\d{2}$/) }).parse(input),
+  )
   .handler(async ({ data }): Promise<MetaLoja[]> => {
     // A tabela não é pública: lê no servidor e devolve só loja + meta do mês pedido.
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
